@@ -735,7 +735,7 @@ function gameOver(){
   $('play').textContent = 'Играть снова';
   $('menu').style.display = 'flex'; $('gear').style.display = 'none'; $('fsBtn').classList.remove('ig'); $('hud').style.display = 'none';
   $('bombBtn').style.display = 'none'; $('sL').style.display = $('sR').style.display = 'none';
-  refreshPlay(); lbSubmit();
+  refreshPlay(); lbSubmit(score, wave, dirty);
 }
 const portraitTouch = matchMedia('(orientation:portrait) and (pointer:coarse)');
 async function goLandscape(){
@@ -1032,7 +1032,7 @@ let dirtyWhy = '';
 const nickOk = n => /^[A-Za-zА-Яа-яЁё0-9_\- ]{2,16}$/.test(n);
 const nickKey = n => n.trim().toLowerCase().replace(/\s+/g, '_');
 const lbMsg = t => { $('result').textContent += ' · ' + t; };
-async function lbSubmit(){
+async function lbSubmit(score, wave, dirty){
   if (!LB_URL || score <= 0) return;
   if (dirty) return lbMsg('счёт не засчитан: использованы читы' + (cheatList().length ? ' (' + cheatList().join(', ') + ')' : dirtyWhy ? ' (' + dirtyWhy + ')' : ''));
   const nick = (S.nick || '').trim();
@@ -1052,12 +1052,12 @@ async function lbShow(){
   if (!LB_URL){ box.textContent = 'Таблица ещё не подключена.'; return; }
   try {
     const d = await (await fetch(LB_URL + LB_PATH + '.json?orderBy=%22s%22&limitToLast=20')).json();
-    const rows = Object.values(d || {}).filter(x => x && typeof x.s === 'number').sort((a, b) => b.s - a.s);
+    const rows = Object.values(d || {}).filter(x => x && typeof x.s === 'number' && x.s > 0).sort((a, b) => b.s - a.s);
     box.textContent = rows.length ? '' : 'Пока пусто. Станьте первым!';
     rows.forEach((x, i) => {
       const r = document.createElement('div'); r.className = 'row';
       if (nickKey(String(x.n)) === nickKey(S.nick || '')) r.style.color = '#3df2e0';
-      r.append((i + 1) + '. ' + String(x.n).slice(0, 16), x.s + ' · волна ' + (x.w | 0)); box.appendChild(r);
+      const l = document.createElement('span'), v = document.createElement('span'); l.textContent = (i + 1) + '. ' + String(x.n).slice(0, 16); v.textContent = x.s + ' очков · волна ' + (x.w | 0); r.append(l, v); box.appendChild(r);
     });
   } catch (e) { box.textContent = 'Не удалось загрузить таблицу.'; }
 }
