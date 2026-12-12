@@ -43,7 +43,8 @@ button{font:inherit;cursor:pointer}
 #openSet,#openShop,#openMp,#openLb{background:transparent;border:1px solid var(--ln);color:var(--mut);font-size:16px;padding:10px 28px;border-radius:999px}
 #bombBtn{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:3;display:none;min-width:68px;height:56px;padding:0 16px;border-radius:999px;border:1px solid var(--go);background:rgba(14,11,31,.7);color:var(--go);font-weight:700;font-size:20px;touch-action:none}
 #gear{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:3;display:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--ln);background:rgba(14,11,31,.6);color:var(--cy);padding:0;border-color:var(--cy);box-shadow:0 0 14px rgba(61,242,224,.35)}
-#fsBtn{position:fixed;top:13px;left:calc(50% + 32px);z-index:3;width:34px;height:34px;border-radius:50%;border:1px solid var(--cy);background:rgba(14,11,31,.6);color:var(--cy);padding:0;box-shadow:0 0 10px rgba(61,242,224,.3)}
+#fsBtn{position:fixed;top:10px;right:10px;z-index:3;width:34px;height:34px;border-radius:50%;border:1px solid var(--cy);background:rgba(14,11,31,.6);color:var(--cy);padding:0;box-shadow:0 0 10px rgba(61,242,224,.3)}
+#fsBtn.ig{top:13px;right:auto;left:calc(50% + 32px)}
 #fsBtn svg{display:block;margin:auto;width:18px;height:18px}
 #gear svg{display:block;margin:auto;width:26px;height:26px}
 #ver{position:fixed;right:8px;bottom:6px;z-index:9;font-size:12px;color:var(--mut);opacity:.7;pointer-events:none;padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -115,10 +116,12 @@ let A = 450, cx = 0, cz = 0, combo = 0, comboT = 0, demoOn = false, world = null
 try { best = +localStorage.getItem('neon3dBest') || 0; } catch (e) {}
 
 // ---------- сцена ----------
-const renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: 'high-performance'});
+let gAA = true; try { gAA = JSON.parse(localStorage.getItem('neon3dSet') || '{}').gaa !== false; } catch (e) {}
+const renderer = new THREE.WebGLRenderer({antialias: gAA, powerPreference: 'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 document.body.prepend(renderer.domElement);
 const cv = renderer.domElement;
+const vig = document.createElement('div'); vig.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(8,5,20,0) 52%,rgba(8,5,20,.6) 100%)'; cv.after(vig);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0e0b1f);
 scene.fog = new THREE.Fog(0x0e0b1f, 800, 2100);
@@ -181,7 +184,7 @@ cross.rotation.x = -PI / 2; cross.position.y = 1.5; scene.add(cross);
 const GEO = [new THREE.BoxGeometry(1, 1, 1), new THREE.TetrahedronGeometry(1), new THREE.IcosahedronGeometry(1, 0), new THREE.DodecahedronGeometry(1), new THREE.ConeGeometry(1, 2.6, 5).rotateZ(-PI / 2)];
 const gBul = new THREE.SphereGeometry(1, 8, 6), gPick = new THREE.OctahedronGeometry(1);
 const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.35, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
-function halo(col, s, op){ const m = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: col, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: op || .8})); m.scale.setScalar(s); return m; }
+function halo(col, s, op){ const m = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: col, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: op || .8})); m.userData.s0 = s; m.visible = S.gglow > 0; m.scale.setScalar(s * (S.gglow || 1)); return m; }
 const SKINS = [{n: 'Бирюза', c: 0x3df2e0}, {n: 'Роза', c: 0xff4f87}, {n: 'Золото', c: 0xffd166}, {n: 'Лайм', c: 0x7dff3a}, {n: 'Ультра', c: 0xa56bff},
   {n: 'Инферно', c: 0xff7a1a, c2: 0xffe14a}, {n: 'Кристалл', c: 0x8fe9ff, c2: 0xffffff}, {n: 'Вампир', c: 0xff2a3a, c2: 0x5a0010}, {n: 'Манта', c: 0x00ffa3, c2: 0x0b5a45},
   {n: 'Квазар', c: 0xff3df2, c2: 0x3df2e0}, {n: 'Платина', c: 0xe8f1ff, c2: 0x7f8fb0}, {n: 'Радуга', c: 0xff4f87, rb: 1}, {n: 'Нова', c: 0x3d7bff, c2: 0xbfe0ff},
@@ -254,7 +257,16 @@ const NP = 1600, pPos = new Float32Array(NP * 3), pCol = new Float32Array(NP * 3
 pg.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pg.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
 const pointsObj = new THREE.Points(pg, new THREE.PointsMaterial({size: 13, vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false}));
 pointsObj.frustumCulled = false; scene.add(pointsObj);
+const NS = 900, sPos = new Float32Array(NS * 3), sCol = new Float32Array(NS * 3), starG = new THREE.BufferGeometry();
+for (let i = 0; i < NS; i++){
+  sPos[i * 3] = (R() - .5) * 7000; sPos[i * 3 + 1] = -150 - R() * 1500; sPos[i * 3 + 2] = (R() - .5) * 7000;
+  const k = .4 + R() * .6, t = R(); sCol[i * 3] = k * (.6 + .4 * t); sCol[i * 3 + 1] = k * (.7 + .3 * (1 - t)); sCol[i * 3 + 2] = k;
+}
+starG.setAttribute('position', new THREE.BufferAttribute(sPos, 3)); starG.setAttribute('color', new THREE.BufferAttribute(sCol, 3));
+const starsObj = new THREE.Points(starG, new THREE.PointsMaterial({size: 6, vertexColors: true, fog: false, transparent: true, opacity: .9, depthWrite: false}));
+starsObj.frustumCulled = false; scene.add(starsObj);
 function burst(x, z, col, n, sp){
+  n = Math.max(1, Math.round(n * S.gpart));
   const c = new THREE.Color(col);
   for (let i = 0; i < n && parts.length < NP; i++){
     const a = R() * 6.283, v = (.3 + R()) * sp;
@@ -299,7 +311,7 @@ function mouseWorld(){
 }
 
 // ---------- настройки ----------
-const S = {diff: 1, arena: 2, camH: .6, skin: 0, coins: 0, owned: [0], shake: true, auto: false, stick: 1, lefty: false, fps: false, bomb: true, aim: false, god: false, spd: 1, five: false, mg: false, instant: false, unlocked: false, mus: .5, sfx: .7, nick: '', ph: ''};
+const S = {diff: 1, arena: 2, camH: .6, skin: 0, coins: 0, owned: [0], shake: true, auto: false, stick: 1, lefty: false, fps: false, bomb: true, aim: false, god: false, spd: 1, five: false, mg: false, instant: false, unlocked: false, mus: .5, sfx: .7, nick: '', ph: '', gres: 1, gglow: 1, gpart: 1, gstars: true, gvig: true, gaa: true, gfps: 0};
 try { Object.assign(S, JSON.parse(localStorage.getItem('neon3dSet') || '{}')); } catch (e) {}
 if (!Array.isArray(S.owned) || !S.owned.includes(S.skin | 0)) S.skin = 0;
 const save = () => { try { localStorage.setItem('neon3dSet', JSON.stringify(S)); } catch (e) {} };
@@ -316,16 +328,35 @@ const CFG = [
   {k: 'aim', t: 'Аимбот', o: ON, c: 1}, {k: 'god', t: 'Бессмертие', o: ON, c: 1},
   {k: 'spd', t: 'Скорость игрока', o: [['Выкл', 1], ['×2', 2], ['×3', 3]], c: 1},
   {k: 'five', t: 'Пятерные пули', o: ON, c: 1}, {k: 'mg', t: 'Супер пулемёт', o: ON, c: 1},
-  {k: 'instant', t: 'Бесконечные бомбы', o: ON, c: 1}, {k: 'bomb', t: 'Атомная бомба', o: ON, c: 1}
+  {k: 'instant', t: 'Бесконечные бомбы', o: ON, c: 1}, {k: 'bomb', t: 'Атомная бомба', o: ON, c: 1},
+  {k: 'gres', t: 'Разрешение', o: [['50%', .5], ['75%', .75], ['100%', 1]], c: 2},
+  {k: 'gglow', t: 'Свечение', o: [['Выкл', 0], ['Обычное', 1], ['Сильное', 1.5]], c: 2},
+  {k: 'gpart', t: 'Частицы', o: [['Мало', .35], ['Средне', .7], ['Много', 1]], c: 2},
+  {k: 'gstars', t: 'Звёзды за ареной', o: ON, c: 2},
+  {k: 'gvig', t: 'Виньетка', o: ON, c: 2},
+  {k: 'gaa', t: 'Сглаживание (после перезапуска)', o: ON, c: 2},
+  {k: 'gfps', t: 'Лимит FPS', o: [['Нет', 0], ['60', 60], ['30', 30]], c: 2}
 ];
+const GPRE = [
+  ['Низкое', {gres: .5, gglow: 0, gpart: .35, gstars: false, gvig: false}],
+  ['Среднее', {gres: .75, gglow: 1, gpart: .7, gstars: false, gvig: true}],
+  ['Высокое', {gres: 1, gglow: 1, gpart: 1, gstars: true, gvig: true}],
+  ['Ультра', {gres: 1, gglow: 1.5, gpart: 1, gstars: true, gvig: true, gaa: true}]
+];
+function applyGfx(){
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * S.gres); renderer.setSize(W, H);
+  scene.traverse(o => { if (o.isSprite && o.userData.s0){ o.visible = S.gglow > 0; o.scale.setScalar(o.userData.s0 * (S.gglow || 1)); } });
+  starsObj.visible = !!S.gstars; vig.style.display = S.gvig ? '' : 'none';
+}
 let curTab = 0;
+applyGfx();
 function buildSettings(){
   const rows = $('rows'), tabs = $('tabs'); rows.innerHTML = tabs.innerHTML = '';
-  ['Основные', 'Читы'].forEach((n, i) => {
+  ['Основные', 'Читы', 'Графика'].forEach((n, i) => {
     const b = document.createElement('button'); b.textContent = n; if (curTab === i) b.className = 'on';
     b.onclick = () => { curTab = i; buildSettings(); }; tabs.appendChild(b);
   });
-  if (curTab && !S.unlocked){
+  if (curTab === 1 && !S.unlocked){
     const r = document.createElement('div'); r.className = 'row';
     const inp = document.createElement('input'); inp.className = 'code'; inp.inputMode = 'numeric'; inp.placeholder = 'Введите код'; inp.setAttribute('aria-label', 'Код для читов');
     const ok = document.createElement('button'); ok.textContent = 'Ввести';
@@ -335,17 +366,25 @@ function buildSettings(){
     const g = document.createElement('div'); g.className = 'seg'; g.append(inp, ok);
     r.append('Читы закрыты кодом', g); rows.append(r, msg); return;
   }
-  for (const c of CFG.filter(c => !!c.c === !!curTab)){
+  for (const c of CFG.filter(c => (c.c | 0) === curTab)){
     const r = document.createElement('div'); r.className = 'row';
     const g = document.createElement('div'); g.className = 'seg';
     for (const [n, v] of c.o){
       const b = document.createElement('button'); b.textContent = n; if (S[c.k] === v) b.className = 'on';
-      b.onclick = () => { S[c.k] = v; save(); if (c.k === 'skin') buildShip(); buildSettings(); }; g.appendChild(b);
+      b.onclick = () => { S[c.k] = v; save(); if (c.k === 'skin') buildShip(); if (c.c === 2) applyGfx(); buildSettings(); }; g.appendChild(b);
     }
     r.append(c.t, g); rows.appendChild(r);
   }
   if (!curTab) volRows(rows);
-  if (curTab){
+  if (curTab === 2){
+    const r = document.createElement('div'), g = document.createElement('div'); r.className = 'row'; g.className = 'seg';
+    for (const [n, o] of GPRE){
+      const b = document.createElement('button'); b.textContent = n; if (Object.keys(o).every(k => S[k] === o[k])) b.className = 'on';
+      b.onclick = () => { Object.assign(S, o); save(); applyGfx(); buildSettings(); }; g.appendChild(b);
+    }
+    r.append('Качество', g); rows.insertBefore(r, rows.firstChild);
+  }
+  if (curTab === 1){
     const r = document.createElement('div'), g = document.createElement('div'), tot = document.createElement('span');
     r.className = 'row'; g.className = 'seg'; tot.textContent = 'Монет: ' + S.coins; tot.style.color = '#ffd166';
     for (const n of [10000, 100000, 1000000]){
@@ -405,7 +444,7 @@ function resetRun(){
 }
 function newGame(ar = S.arena){
   buildWorld(500 * ar); resetRun(); demoOn = false; state = 'play'; dirty = cheating(); dirtyWhy = '';
-  $('mp').style.display = $('settings').style.display = $('shop').style.display = 'none'; $('menu').style.display = 'none'; $('gear').style.display = 'block'; $('hud').style.display = 'block';
+  $('mp').style.display = $('settings').style.display = $('shop').style.display = 'none'; $('menu').style.display = 'none'; $('gear').style.display = 'block'; $('fsBtn').classList.add('ig'); $('hud').style.display = 'block';
 }
 function startDemo(){ buildWorld(450); resetRun(); breakT = .5; demoOn = true; }
 
@@ -628,7 +667,7 @@ function gameOver(){
   const earn = Math.floor(score / 10) + wave * 20; S.coins += earn; save();
   $('result').textContent = 'Счёт: ' + score + ' · Волна: ' + wave + ' · Рекорд: ' + best + ' · +' + earn + ' монет';
   $('play').textContent = 'Играть снова';
-  $('menu').style.display = 'flex'; $('gear').style.display = 'none'; $('hud').style.display = 'none';
+  $('menu').style.display = 'flex'; $('gear').style.display = 'none'; $('fsBtn').classList.remove('ig'); $('hud').style.display = 'none';
   $('bombBtn').style.display = 'none'; $('sL').style.display = $('sR').style.display = 'none';
   refreshPlay(); lbSubmit();
 }
@@ -1023,11 +1062,13 @@ function render(dt){
   if (P2){ ship2.position.set(P2.x, 0, P2.z); ship2.rotation.y = -P2.ang; }
   const sx = S.shake && shake > 0 ? (R() - .5) * shake : 0, sz = S.shake && shake > 0 ? (R() - .5) * shake : 0;
   cam.position.set(cx + sx, 600 * S.camH, cz + 430 * S.camH + sz); cam.lookAt(cx, 0, cz - 20 * S.camH); cam.updateMatrixWorld();
+  starsObj.rotation.y += dt * .004;
   renderer.render(scene, cam);
 }
 
 let last = performance.now();
 function loop(now){
+  if (S.gfps && now - last < 1000 / S.gfps - 3){ requestAnimationFrame(loop); return; }
   const dt = Math.min(.05, (now - last) / 1000);
   fpsN++; fpsT += now - last; if (fpsT >= 500){ fps = Math.round(fpsN * 1000 / fpsT); fpsN = 0; fpsT = 0; }
   last = now;
