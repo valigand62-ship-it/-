@@ -38,13 +38,24 @@ canvas{display:block;touch-action:none}
 #btns{gap:6px;margin-top:20px}
 #openSet,#openShop{padding:6px 18px;font-size:14px}
 #openLb{width:48px;height:48px;bottom:max(12px,env(safe-area-inset-bottom));right:12px}
+#openFr{width:48px;height:48px;bottom:max(12px,env(safe-area-inset-bottom));left:12px}
 }
 #result{font-size:20px;color:var(--go)}
 button{font:inherit;cursor:pointer}
 #play{font-weight:700;font-size:20px;padding:14px 40px;border-radius:999px;border:0;background:var(--pk);color:#fff;box-shadow:0 0 28px rgba(255,79,135,.5)}
 #openSet,#openShop{background:transparent;border:1px solid var(--ln);color:var(--mut);font-size:16px;padding:12px 26px;border-radius:999px}
 #openLb{position:fixed;right:14px;bottom:max(30px,calc(env(safe-area-inset-bottom) + 18px));z-index:3;width:56px;height:56px;padding:0;border-radius:50%;border:1px solid var(--go);background:rgba(14,11,31,.7);color:var(--go);box-shadow:0 0 18px rgba(255,209,102,.4)}
-#openLb svg{display:block;margin:auto;width:28px;height:28px}
+#openLb svg,#openFr svg{display:block;margin:auto;width:28px;height:28px}
+#openFr{position:fixed;left:14px;bottom:max(30px,calc(env(safe-area-inset-bottom) + 18px));z-index:3;width:56px;height:56px;padding:0;border-radius:50%;border:1px solid var(--cy);background:rgba(14,11,31,.7);color:var(--cy);box-shadow:0 0 18px rgba(61,242,224,.4)}
+#frBadge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#ff2a3a;color:#fff;font-size:12px;line-height:18px;text-align:center;display:none;padding:0 5px;box-sizing:border-box;font-weight:700}
+#inv{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:8;display:none;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:90vw;padding:10px 16px;border-radius:16px;border:1px solid var(--cy);background:rgba(14,11,31,.96);box-shadow:0 0 18px rgba(61,242,224,.4)}
+#inv button{font-size:15px;padding:7px 16px;border-radius:999px;border:1px solid var(--ln);background:transparent;color:var(--mut)}
+#invYes{background:var(--cy)!important;color:var(--bg)!important;border-color:var(--cy)!important;font-weight:700}
+.fdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:#6b6b8a}
+.fdot.on{background:#5dff9a;box-shadow:0 0 8px #5dff9a}
+#frList .row,#frReq .row{border:1px solid var(--ln);border-radius:14px;padding:6px 10px;background:rgba(255,255,255,.03)}
+#frList .seg button,#frReq .seg button{padding:6px 12px;font-size:14px}
+#mpStart{background:var(--cy);color:var(--bg);border-color:var(--cy);font-weight:700}
 #mode{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(14,11,31,.94);padding:16px;box-sizing:border-box}
 #mode .box{width:min(420px,100%);display:flex;flex-direction:column;gap:14px;align-items:stretch;text-align:center}
 #mode h2{margin:0 0 4px;font-size:26px;color:var(--cy)}
@@ -58,9 +69,9 @@ button{font:inherit;cursor:pointer}
 #fsBtn svg{display:block;margin:auto;width:18px;height:18px}
 #gear svg{display:block;margin:auto;width:26px;height:26px}
 #ver{position:fixed;right:8px;bottom:6px;z-index:9;font-size:12px;color:var(--mut);opacity:.7;pointer-events:none;padding-bottom:env(safe-area-inset-bottom,0px)}
-#settings,#shop,#mp,#lb{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(14,11,31,.94);padding:16px;box-sizing:border-box}
-#settings .box,#shop .box,#mp .box,#lb .box{width:min(460px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px}
-#settings h2,#shop h2,#mp h2,#lb h2{margin:0 0 4px;font-size:26px;color:var(--cy)}
+#settings,#shop,#mp,#lb,#fr{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(14,11,31,.94);padding:16px;box-sizing:border-box}
+#settings .box,#shop .box,#mp .box,#lb .box,#fr .box{width:min(460px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px}
+#settings h2,#shop h2,#mp h2,#lb h2,#fr h2{margin:0 0 4px;font-size:26px;color:var(--cy)}
 #shop .box{width:min(760px,100%)}
 #coins{color:var(--go);font-size:18px;margin-left:10px}
 #stage{position:relative;height:clamp(190px,54vh,380px);border:1px solid var(--ln);border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 75%,rgba(61,242,224,.14),rgba(255,255,255,.02) 65%);touch-action:pan-y}
@@ -89,11 +100,11 @@ button{font:inherit;cursor:pointer}
 .seg button{font-size:15px;padding:8px 13px;border-radius:999px;border:1px solid var(--ln);background:transparent;color:var(--mut)}
 .seg button.on{background:var(--cy);color:var(--bg);border-color:var(--cy);font-weight:700}
 .code{font:inherit;font-size:16px;padding:9px 14px;border-radius:999px;border:1px solid var(--ln);background:transparent;color:var(--ink);width:8.5em}
-#closeSet,#closeShop,#closeMp,#closeLb{margin-top:6px;font-weight:700;font-size:18px;padding:12px 32px;border-radius:999px;border:0;background:var(--pk);color:#fff;align-self:flex-start}
+#closeSet,#closeShop,#closeMp,#closeLb,#closeFr{margin-top:6px;font-weight:700;font-size:18px;padding:12px 32px;border-radius:999px;border:0;background:var(--pk);color:#fff;align-self:flex-start}
 button:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
 #rotate{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);text-align:center;padding:24px;box-sizing:border-box;font-size:20px;font-weight:600}
 @media (orientation:portrait) and (pointer:coarse){#rotate{display:flex}}
-h1,h2,#play,#modeSolo,#modeMulti,#ban,#closeSet,#closeShop,#closeMp,#closeLb{font-family:"Russo One","Exo 2",system-ui,sans-serif;font-weight:400;letter-spacing:.03em}
+h1,h2,#play,#modeSolo,#modeMulti,#ban,#closeSet,#closeShop,#closeMp,#closeLb,#closeFr{font-family:"Russo One","Exo 2",system-ui,sans-serif;font-weight:400;letter-spacing:.03em}
 #ban{letter-spacing:.06em}
 #play,#openShop,#openSet{letter-spacing:.04em}
 #menu h1{font-size:clamp(28px,min(6.5vw,12vh),76px);letter-spacing:.07em;text-transform:uppercase;line-height:1.1;background:linear-gradient(180deg,#fff 0%,#a8fff6 30%,#3df2e0 55%,#ff4f87 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 4px rgba(61,242,224,.95)) drop-shadow(0 0 18px rgba(61,242,224,.6)) drop-shadow(0 0 44px rgba(255,79,135,.65));animation:neonFlick 4s infinite}
@@ -117,7 +128,16 @@ h1,h2,#play,#modeSolo,#modeMulti,#ban,#closeSet,#closeShop,#closeMp,#closeLb{fon
   <div id="result"></div></div>
   <div id="btns"><button id="play">Играть</button><button id="openShop">Магазин</button><button id="openSet">Настройки</button></div>
   <button id="openLb" aria-label="Таблица лидеров"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.95V19H7v2h10v-2h-4v-3.1c1.63-.32 2.98-1.45 3.61-2.95C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg></button>
+  <button id="openFr" aria-label="Друзья"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span id="frBadge"></span></button>
 </div>
+<div id="inv"><span id="invTxt"></span><button id="invYes">Принять</button><button id="invNo">Отклонить</button></div>
+<div id="fr"><div class="box"><h2>Друзья</h2>
+<div id="frWho" style="color:var(--go);min-height:1.4em"></div>
+<div class="seg"><input id="frNick" class="code" placeholder="Ник друга" maxlength="16" aria-label="Ник друга"><button id="frAdd">Добавить</button><button id="frRef">Обновить</button></div>
+<div id="frMsg" style="color:var(--mut);font-size:14px;min-height:1.3em"></div>
+<div id="frReq" style="display:flex;flex-direction:column;gap:8px"></div>
+<div id="frList" style="display:flex;flex-direction:column;gap:8px"></div>
+<button id="closeFr">Готово</button></div></div>
 <div id="mode"><div class="box"><h2>Режим игры</h2><button id="modeSolo">Одиночная игра</button><button id="modeMulti">Мультиплеер</button><button id="closeMode">Назад</button></div></div>
 <div id="ver"></div>
 <button id="fsBtn" aria-label="Во весь экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -139,6 +159,7 @@ h1,h2,#play,#modeSolo,#modeMulti,#ban,#closeSet,#closeShop,#closeMp,#closeLb{fon
 <div id="mp"><div class="box"><h2>Мультиплеер</h2>
 <div class="seg"><button id="mpHost">Создать комнату</button><button id="mpLeave">Отключиться</button></div>
 <div class="seg"><input id="mpCode" class="code" placeholder="Код друга" maxlength="6" autocapitalize="characters" aria-label="Код комнаты"><button id="mpJoin">Войти</button></div>
+<div class="seg"><button id="mpStart" style="display:none">Начать игру</button></div>
 <div id="mpMsg" style="color:var(--go);white-space:pre-line;min-height:3em">Один создаёт комнату и говорит код, второй вводит код и нажимает «Войти».</div>
 <button id="closeMp">Готово</button></div></div>
 <div id="settings"><div class="box"><h2>Настройки</h2><div id="tabs" class="seg"></div><div id="rows"></div><button id="closeSet">Готово</button></div></div>
@@ -553,7 +574,7 @@ function resetRun(){
 }
 function newGame(ar = S.arena){
   buildWorld(500 * ar); resetRun(); demoOn = false; state = 'play'; dirty = cheating(); dirtyWhy = '';
-  $('mp').style.display = $('mode').style.display = $('settings').style.display = $('shop').style.display = 'none'; $('menu').style.display = 'none'; $('gear').style.display = 'block'; $('fsBtn').classList.add('ig'); $('hud').style.display = 'block';
+  $('mp').style.display = $('mode').style.display = $('fr').style.display = $('inv').style.display = $('settings').style.display = $('shop').style.display = 'none'; $('menu').style.display = 'none'; $('gear').style.display = 'block'; $('fsBtn').classList.add('ig'); $('hud').style.display = 'block';
 }
 function startDemo(){ buildWorld(450); resetRun(); breakT = .5; demoOn = true; }
 
@@ -789,6 +810,7 @@ async function goLandscape(){
   } catch (e) {}
 }
 $('play').onclick = () => { if (role === 'guest' && conn) return; $('mode').style.display = 'flex'; };
+$('mpStart').onclick = () => { if (role === 'host' && conn && conn.open){ $('mp').style.display = 'none'; goLandscape(); startHost(); } };
 $('closeMode').onclick = () => { $('mode').style.display = 'none'; };
 $('modeSolo').onclick = () => { $('mode').style.display = 'none'; goLandscape(); newGame(); };
 $('modeMulti').onclick = () => {
@@ -805,16 +827,16 @@ function near(e){ let b = P, bd = 1e12; for (const p of live()){ const d = (p.x 
 const setMsg = t => { $('mpMsg').textContent = t; };
 function refreshPlay(){
   const b = $('play'), g = role === 'guest' && conn && conn.open, h = role === 'host' && conn && conn.open;
-  b.disabled = !!g; b.style.opacity = g ? .5 : 1;
+  b.disabled = !!g; b.style.opacity = g ? .5 : 1; $('mpStart').style.display = h ? '' : 'none';
   b.textContent = g ? 'Ждём старт хозяина…' : state === 'over' ? 'Играть снова' : 'Играть';
 }
-function closeNet(){ ping = -1; const c = conn, n = net; conn = net = role = null; try { c && c.close(); n && n.destroy(); } catch (e) {} }
+function closeNet(){ ping = -1; const c = conn, n = net; conn = net = role = null; roomCode = ''; try { c && c.close(); n && n.destroy(); } catch (e) {} }
 function mkCode(){ const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 5; i++) c += a[R() * a.length | 0]; return c; }
 function hostRoom(){
   if (typeof Peer === 'undefined'){ setMsg('Не загрузилась библиотека PeerJS. Нужен интернет.'); return; }
   closeNet(); setMsg('Создаём комнату…');
-  const code = mkCode(), p = new Peer('na3d-' + code, {debug: 0}); net = p; role = 'host';
-  p.on('open', () => setMsg('Код комнаты: ' + code + '\nОтправь его другу и жди подключения.'));
+  const code = mkCode(), p = new Peer('na3d-' + code, {debug: 0}); net = p; role = 'host'; roomCode = code;
+  p.on('open', () => { setMsg('Код комнаты: ' + code + '\nОтправь его другу и жди подключения.'); if (pendInv){ const q = pendInv; pendInv = null; sendInv(q.k, q.n); } });
   p.on('connection', c => { if (conn && conn.open){ c.close(); return; } conn = c; wire(c); });
   p.on('error', e => { if (e.type === 'unavailable-id') hostRoom(); else { closeNet(); setMsg('Ошибка сети: ' + e.type); refreshPlay(); } });
 }
@@ -830,7 +852,7 @@ function wire(c){
   c.on('open', () => {
     if (c !== conn) return;
     if (role === 'guest') c.send({t: 'h', sk: S.skin | 0});
-    setMsg(role === 'host' ? 'Друг подключился! Нажми «Готово», затем «Играть» → «Мультиплеер».' : 'Подключено! Ждём, когда хозяин нажмёт «Играть».'); refreshPlay();
+    setMsg(role === 'host' ? 'Друг подключился! Нажми «Начать игру».' : 'Подключено! Ждём, когда хозяин нажмёт «Играть».'); refreshPlay();
   });
   c.on('data', m => { if (c === conn) onMsg(m); });
   c.on('close', () => { if (c === conn) onClose(); });
@@ -1137,6 +1159,102 @@ $('lbLogin').onclick = () => lbAuth(false);
 $('lbReg').onclick = () => lbAuth(true);
 $('lbOut').onclick = () => { S.nick = ''; S.ph = ''; save(); $('lbNick').value = $('lbPass').value = ''; whoNow(); lbShow(); };
 $('lbNick').onkeydown = $('lbPass').onkeydown = e => { e.stopPropagation(); if (e.code === 'Enter') lbAuth(false); };
+
+
+// ---------- друзья (Firebase) ----------
+let srvOff = 0, curInv = null, pendInv = null, roomCode = '';
+const enc = encodeURIComponent, me = () => (S.nick && S.ph) ? nickKey(S.nick) : '', srvNow = () => Date.now() + srvOff;
+const fb = (path, method, body) => fetch(LB_URL + path + '.json', method ? {method, body: body === undefined ? undefined : JSON.stringify(body)} : undefined).then(r => r.json().catch(() => null));
+const frSay = t => { $('frMsg').textContent = t; };
+async function beat(){
+  const k = me(); if (!k || document.hidden) return;
+  try { const t = await fb('/presence/' + enc(k), 'PUT', {'.sv': 'timestamp'}); if (typeof t === 'number') srvOff = t - Date.now(); } catch (e) {}
+}
+function setBadge(n){ const b = $('frBadge'); b.textContent = n; b.style.display = n ? 'block' : 'none'; }
+function showInv(iv){ curInv = iv; $('invTxt').textContent = String(iv.f).slice(0, 16) + ' приглашает вас играть'; $('inv').style.display = 'flex'; }
+async function frPoll(){
+  const k = me(); if (!k || state === 'play' || state === 'pause') return;
+  try {
+    const [iv, rq] = await Promise.all([fb('/invites/' + enc(k)), fb('/requests/' + enc(k))]);
+    setBadge(rq && typeof rq === 'object' ? Object.keys(rq).length : 0);
+    if (iv && iv.c && typeof iv.t === 'number' && srvNow() - iv.t < 180000 && !(curInv && curInv.t === iv.t) && !(role === 'guest' && conn)) showInv(iv);
+  } catch (e) {}
+}
+$('invNo').onclick = () => { $('inv').style.display = 'none'; const k = me(); if (k) fb('/invites/' + enc(k), 'DELETE').catch(() => {}); };
+$('invYes').onclick = () => {
+  const iv = curInv; $('inv').style.display = 'none'; if (!iv) return;
+  const k = me(); if (k) fb('/invites/' + enc(k), 'DELETE').catch(() => {});
+  $('fr').style.display = 'none'; $('mp').style.display = 'flex'; joinRoom(iv.c);
+};
+async function sendInv(key, name){
+  try {
+    await fb('/invites/' + enc(key), 'PUT', {f: S.nick, c: roomCode, t: {'.sv': 'timestamp'}});
+    setMsg('Код комнаты: ' + roomCode + '\nПриглашение отправлено: ' + name + '. Ждём подключения.');
+  } catch (e) { setMsg('Не удалось отправить приглашение.\nКод комнаты: ' + roomCode); }
+}
+function inviteFriend(key, name){
+  $('fr').style.display = 'none'; $('mp').style.display = 'flex';
+  if (role === 'host' && net && roomCode) sendInv(key, name);
+  else { pendInv = {k: key, n: name}; hostRoom(); }
+}
+async function frAccept(tk, name){
+  const k = me();
+  await Promise.all([fb('/friends/' + enc(k) + '/' + enc(tk), 'PUT', name), fb('/friends/' + enc(tk) + '/' + enc(k), 'PUT', S.nick),
+    fb('/requests/' + enc(k) + '/' + enc(tk), 'DELETE'), fb('/requests/' + enc(tk) + '/' + enc(k), 'DELETE')]);
+}
+function frRow(name, online, btns){
+  const r = document.createElement('div'), l = document.createElement('span'), d = document.createElement('span'), g = document.createElement('div');
+  r.className = 'row'; g.className = 'seg'; d.className = 'fdot' + (online ? ' on' : ''); l.append(d, String(name).slice(0, 16));
+  for (const [t, f, lbl] of btns){ const b = document.createElement('button'); b.textContent = t; if (lbl) b.setAttribute('aria-label', lbl); b.onclick = f; g.appendChild(b); }
+  r.append(l, g); return r;
+}
+async function frRender(){
+  const k = me(), who = $('frWho'), L = $('frList'), Q = $('frReq'); L.textContent = Q.textContent = '';
+  if (!k){
+    who.textContent = 'Чтобы добавлять друзей, войдите в аккаунт.';
+    const b = document.createElement('button'); b.textContent = 'Войти или зарегистрироваться'; b.className = 'code'; b.style.width = 'auto'; b.style.cursor = 'pointer';
+    b.onclick = () => { $('fr').style.display = 'none'; $('openLb').click(); }; L.appendChild(b); return;
+  }
+  who.textContent = 'Вы: ' + S.nick; L.textContent = 'Загрузка…';
+  try {
+    const [fr, rq] = await Promise.all([fb('/friends/' + enc(k)), fb('/requests/' + enc(k))]);
+    Q.textContent = L.textContent = '';
+    const rqs = rq && typeof rq === 'object' ? Object.entries(rq) : []; setBadge(rqs.length);
+    for (const [rk, v] of rqs){
+      const nm = v && v.n ? v.n : rk;
+      Q.appendChild(frRow('Заявка: ' + nm, false, [
+        ['Принять', async () => { try { await frAccept(rk, nm); frSay('Теперь вы друзья с ' + nm); } catch (e) { frSay('Нет связи с сервером'); } frRender(); }],
+        ['Отклонить', async () => { try { await fb('/requests/' + enc(k) + '/' + enc(rk), 'DELETE'); } catch (e) {} frRender(); }]]));
+    }
+    const keys = Object.keys(fr && typeof fr === 'object' ? fr : {}).slice(0, 40);
+    if (!keys.length){ L.textContent = 'Друзей пока нет. Добавьте по нику.'; return; }
+    const pres = await Promise.all(keys.map(x => fb('/presence/' + enc(x)).catch(() => null))), now = srvNow();
+    const list = keys.map((x, i) => ({k: x, n: fr[x], on: typeof pres[i] === 'number' && now - pres[i] < 50000})).sort((a, b) => b.on - a.on);
+    for (const f of list){
+      L.appendChild(frRow(f.n, f.on, [
+        ['Пригласить', () => inviteFriend(f.k, f.n)],
+        ['×', async () => { try { await Promise.all([fb('/friends/' + enc(k) + '/' + enc(f.k), 'DELETE'), fb('/friends/' + enc(f.k) + '/' + enc(k), 'DELETE')]); } catch (e) {} frRender(); }, 'Удалить из друзей']]));
+    }
+  } catch (e) { L.textContent = 'Не удалось загрузить друзей.'; }
+}
+async function frAdd(){
+  const k = me(); if (!k) return frSay('Сначала войдите в аккаунт');
+  const n = $('frNick').value.trim(); if (!nickOk(n)) return frSay('Ник: 2-16 символов, буквы, цифры, пробел, _ или -');
+  const tk = nickKey(n); if (tk === k) return frSay('Это вы :)');
+  frSay('Подождите…');
+  try {
+    const u = await fb('/users/' + enc(tk)); if (!u) return frSay('Игрока с таким ником нет');
+    if (await fb('/friends/' + enc(k) + '/' + enc(tk))) return frSay('Он уже у вас в друзьях');
+    if (await fb('/requests/' + enc(k) + '/' + enc(tk))){ await frAccept(tk, u.n || n); frSay('Теперь вы друзья с ' + (u.n || n)); }
+    else { await fb('/requests/' + enc(tk) + '/' + enc(k), 'PUT', {n: S.nick}); frSay('Заявка отправлена: ' + (u.n || n)); }
+    $('frNick').value = ''; frRender();
+  } catch (e) { frSay('Нет связи с сервером'); }
+}
+$('openFr').onclick = () => { $('fr').style.display = 'flex'; frSay(''); beat(); frRender(); };
+$('closeFr').onclick = () => { $('fr').style.display = 'none'; };
+$('frAdd').onclick = frAdd; $('frRef').onclick = () => { frSay(''); frRender(); };
+$('frNick').onkeydown = e => { e.stopPropagation(); if (e.code === 'Enter') frAdd(); };
+setInterval(beat, 20000); setInterval(frPoll, 5000); setTimeout(() => { beat(); frPoll(); }, 1500);
 
 // ---------- отрисовка ----------
 function drawStick(el, s){
