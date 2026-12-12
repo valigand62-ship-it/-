@@ -43,6 +43,8 @@ button{font:inherit;cursor:pointer}
 #openSet,#openShop,#openMp,#openLb{background:transparent;border:1px solid var(--ln);color:var(--mut);font-size:16px;padding:10px 28px;border-radius:999px}
 #bombBtn{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:3;display:none;min-width:68px;height:56px;padding:0 16px;border-radius:999px;border:1px solid var(--go);background:rgba(14,11,31,.7);color:var(--go);font-weight:700;font-size:20px;touch-action:none}
 #gear{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:3;display:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--ln);background:rgba(14,11,31,.6);color:var(--cy);padding:0;border-color:var(--cy);box-shadow:0 0 14px rgba(61,242,224,.35)}
+#fsBtn{position:fixed;top:13px;left:calc(50% + 32px);z-index:3;width:34px;height:34px;border-radius:50%;border:1px solid var(--cy);background:rgba(14,11,31,.6);color:var(--cy);padding:0;box-shadow:0 0 10px rgba(61,242,224,.3)}
+#fsBtn svg{display:block;margin:auto;width:18px;height:18px}
 #gear svg{display:block;margin:auto;width:26px;height:26px}
 #ver{position:fixed;right:8px;bottom:6px;z-index:9;font-size:12px;color:var(--mut);opacity:.7;pointer-events:none;padding-bottom:env(safe-area-inset-bottom,0px)}
 #settings,#shop,#mp,#lb{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(14,11,31,.94);padding:16px;box-sizing:border-box}
@@ -85,6 +87,7 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
   <div id="sub"><button id="openSet">Настройки</button><button id="openShop">Магазин</button><button id="openMp">Играть вдвоём</button><button id="openLb">Таблица лидеров</button></div></div>
 </div>
 <div id="ver"></div>
+<button id="fsBtn" aria-label="Во весь экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 <button id="gear" aria-label="Пауза и настройки"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
 <button id="bombBtn" aria-label="Атомная бомба">☢ 1</button>
 <div id="shop"><div class="box"><h2>Магазин скинов<span id="coins"></span></h2><div id="grid"></div><button id="closeShop">Готово</button></div></div>
@@ -122,6 +125,21 @@ scene.fog = new THREE.Fog(0x0e0b1f, 800, 2100);
 const cam = new THREE.PerspectiveCamera(50, 1, 10, 4000);
 function resize(){ W = innerWidth; H = innerHeight; renderer.setSize(W, H); cam.aspect = W / H; cam.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
+const fsRoot = document.documentElement, fsReq = fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen;
+const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function fsLabels(){
+  const b = $('fsBtn'); if (!b) return; b.style.display = fsReq ? '' : 'none';
+  b.setAttribute('aria-label', fsOn() ? 'Выйти из полного экрана' : 'Во весь экран');
+  b.firstChild.firstChild.setAttribute('d', fsOn() ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
+}
+function toggleFS(){
+  try {
+    const r = fsOn() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : fsReq.call(fsRoot);
+    if (r && r.catch) r.catch(() => {});
+  } catch (e) {}
+}
+document.addEventListener('fullscreenchange', fsLabels); document.addEventListener('webkitfullscreenchange', fsLabels);
+$('fsBtn').onclick = toggleFS; fsLabels();
 scene.add(new THREE.HemisphereLight(0x9a8cff, 0x1a1040, 1));
 const sun = new THREE.DirectionalLight(0xffffff, .6); sun.position.set(300, 600, 200); scene.add(sun);
 const plight = new THREE.PointLight(0x3df2e0, 2, 520); scene.add(plight);
