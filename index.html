@@ -328,7 +328,7 @@ function buildSettings(){
     r.className = 'row'; g.className = 'seg'; tot.textContent = 'Монет: ' + S.coins; tot.style.color = '#ffd166';
     for (const n of [10000, 100000, 1000000]){
       const b = document.createElement('button'); b.textContent = '+' + n.toLocaleString('ru');
-      b.onclick = () => { dirty = true; S.coins += n; save(); tot.textContent = 'Монет: ' + S.coins; }; g.appendChild(b);
+      b.onclick = () => { S.coins += n; save(); tot.textContent = 'Монет: ' + S.coins; }; g.appendChild(b);
     }
     r.append('Монеты', g); rows.append(r, tot);
   }
@@ -382,7 +382,7 @@ function resetRun(){
   moveT = aimT = null; cx = cz = 0; buildShip();
 }
 function newGame(ar = S.arena){
-  buildWorld(500 * ar); resetRun(); demoOn = false; state = 'play'; dirty = cheating();
+  buildWorld(500 * ar); resetRun(); demoOn = false; state = 'play'; dirty = cheating(); dirtyWhy = '';
   $('mp').style.display = $('settings').style.display = $('shop').style.display = 'none'; $('menu').style.display = 'none'; $('gear').style.display = 'block'; $('hud').style.display = 'block';
 }
 function startDemo(){ buildWorld(450); resetRun(); breakT = .5; demoOn = true; }
@@ -872,13 +872,15 @@ setInterval(() => { if (conn && conn.open) conn.send({t: 'p', ts: performance.no
 // ---------- таблица лидеров (Firebase Realtime Database, бесплатно) ----------
 const LB_URL = 'https://neonbitvatoplist-default-rtdb.firebaseio.com';
 let dirty = false;
-const cheating = () => !!(S.aim || S.god || S.spd !== 1 || S.five || S.mg || S.instant || !S.bomb);
+const cheatList = () => [S.aim && 'аимбот', S.god && 'бессмертие', S.spd !== 1 && 'скорость', S.five && 'пятерные пули', S.mg && 'супер пулемёт', S.instant && 'бесконечные бомбы'].filter(Boolean);
+const cheating = () => cheatList().length > 0;
+let dirtyWhy = '';
 const nickOk = n => /^[A-Za-zА-Яа-яЁё0-9_\- ]{2,16}$/.test(n);
 const nickKey = n => n.trim().toLowerCase().replace(/\s+/g, '_');
 const lbMsg = t => { $('result').textContent += ' · ' + t; };
 async function lbSubmit(){
   if (!LB_URL || score <= 0) return;
-  if (dirty) return lbMsg('счёт не засчитан: использованы читы');
+  if (dirty) return lbMsg('счёт не засчитан: использованы читы' + (cheatList().length ? ' (' + cheatList().join(', ') + ')' : dirtyWhy ? ' (' + dirtyWhy + ')' : ''));
   const nick = (S.nick || '').trim();
   if (!nickOk(nick)) return lbMsg('введите ник в «Таблице лидеров», чтобы счёт засчитывался');
   try {
